@@ -20,6 +20,6 @@ jobs:
       - run: Expand-Archive BridgePad.zip . -Force
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '8.0.x' }
-      - run: dotnet publish (Get-ChildItem -Recurse -Filter BridgePad.csproj | Select-Object -First 1).FullName -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o out
+      - run: dotnet publish (Get-ChildItem -Recurse -Filter BridgePad.csproj | Select-Object -First 1).FullName -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o out -p:ImplicitUsings=enable -p:Nullable=enable
       - uses: actions/upload-artifact@v4
         with: { name: BridgePad-windows, path: out }
