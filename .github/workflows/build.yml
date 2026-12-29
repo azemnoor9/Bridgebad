@@ -1,0 +1,25 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o BridgePad.zip
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      - run: gradle -p "$(dirname "$(find . -name settings.gradle.kts | head -1)")" assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: BridgePad-apk, path: '**/outputs/apk/debug/*.apk' }
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: Expand-Archive BridgePad.zip . -Force
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - run: dotnet publish (Get-ChildItem -Recurse -Filter BridgePad.csproj | Select-Object -First 1).FullName -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o out
+      - uses: actions/upload-artifact@v4
+        with: { name: BridgePad-windows, path: out }
